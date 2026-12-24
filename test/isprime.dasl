@@ -1,0 +1,49 @@
+use math
+
+fn isprime x:
+  if _type(x) != "number":
+    print "WARN! math.isprime is only defined for numbers, got", _type x
+    return null
+  if x % 1 != 0:
+    print "WARN! math.isprime is only defined for integers, got", x
+    return null
+  if x == 1:
+    return false
+  for i in range 2, math.ceil math.sqrt math.abs x:
+      if (x % i) == 0:
+        return false;
+  return true
+
+fn isprime_io n:
+  s = join ((join "is ", n), " prime? ")
+  if isprime n:
+    print join s, "yes"
+  else:
+    print join s, "no"
+
+fn primes_up_to n:
+  ls = []
+  for i in range 2, n + 1:
+    if isprime i:
+      ls = join ls, i
+  return ls
+
+
+fn first_n_primes n:
+  ls = []
+  count = 0
+  m = 2
+  while count < n:
+    if isprime m:
+      ls = join ls, m
+      count = count + 1
+    m = m + 1
+  return ls
+
+
+print first_n_primes 10 # [2,3,5,7,11,13,17,19,23,29]
+
+isprime_io 131071
+isprime_io 54013
+isprime_io 513
+isprime_io 483

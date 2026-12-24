@@ -1,0 +1,27 @@
+fn tri n:
+  if n == 0:
+    return 0
+  else:
+    return n + tri(n - 1)
+
+fn quick_tri n:
+  n * (n + 1) / 2
+
+
+
+if not tri(100) == 5050:
+  print "tri(100) failed, expected 5050, got", tri 100
+else:
+  print "tri(100) passed"
+
+if not tri(10) == 55:
+  print "tri(10) failed, expected 55, got", tri(10)
+else:
+  print "tri(10) passed"
+
+
+for i in range 100:
+  if not tri(i) == quick_tri(i):
+    print "tri(", i, ") failed, expected", quick_tri(i), ", got", tri(i)
+  else:
+    print "tri(", i, ") passed"

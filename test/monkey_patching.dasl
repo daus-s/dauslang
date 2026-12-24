@@ -1,0 +1,20 @@
+fn patched x:
+  self.f = append self.f, x
+
+obj Foo:
+  fn _init:
+    self.f = []
+
+foo = Foo()
+
+# foo.patched 42
+# Error: Variable not found: patched
+
+foo.push = patched
+foo.push 42
+print foo
+
+# Foo:
+#   f: [42]
+#   push: patched(x)
+# ::

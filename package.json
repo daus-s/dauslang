@@ -1,0 +1,30 @@
+{
+  "name": "dauslang",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/dasl.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc"
+  },
+  "bin": {
+    "dasl": "./dist/dasl.js"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "~6.0.2",
+    "vite": "^8"
+  },
+  "description": "",
+  "main": "index.js",
+  "keywords": ["scripting language"],
+  "author": "daus carmichael",
+  "license": "MIT"
+}
