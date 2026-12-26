@@ -614,16 +614,24 @@ class Interpreter {
         return left + right;
       } else if (typeof left === "number" && typeof right === "number") {
         return left + right;
+      } else if (Array.isArray(left) || Array.isArray(right)) {
+        if (Array.isArray(left) && Array.isArray(right)) {
+          return [...left, ...right];
+        } else {
+          throw new Error(
+            `addition: addition of lists only defined for list-list concatonation.\n\tconsider adding brackets around one of the arguments:\n\t${Array.isArray(left) ? "\t- left + [right]" : "\t- [left] + right"}`,
+          );
+        }
       } else {
         throw new Error(
-          `adding is only defined for string, string and number, number addition. got ${this._type(left)} and ${this._type(right)}.`,
+          `addition: addition is only defined for (string, string), (number, number), and (array, array).\ngot ${this._type(left)} and ${this._type(right)}.`,
         );
       }
     }
 
     if (typeof left !== "number" || typeof right !== "number") {
       throw new Error(
-        `cannot perform operation on ${this._type(left)} and ${this._type(right)}.`,
+        `evalBinOpExpr: cannot perform operation on ${this._type(left)} and ${this._type(right)}.`,
       );
     }
 
@@ -641,7 +649,7 @@ class Interpreter {
       case "^":
         return Math.pow(left, right);
       default:
-        throw new Error(`Unknown BinOp operator: ${expr.op}`);
+        throw new Error(`evalBinOpExpr: unknown operator ${expr.op}`);
     }
   }
 

@@ -423,6 +423,56 @@ runner.test("idiomatic append chain", () => {
   runner.assertEqual(output[0], "[1, 2, 3, 4]");
 });
 
+runner.test("list concat (+): list-list", () => {
+  const code = "as=[1,2]\nbs=[3,4]\nprint(as+bs)";
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "[1, 2, 3, 4]");
+});
+
+runner.test("list concat (+): list-list decl.", () => {
+  const code = "as=[1,2]\nprint(as+[3])";
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "[1, 2, 3]");
+});
+
+runner.test("list concat (+): list decl.-list", () => {
+  const code = "as=[2,1]\nprint([3]+as)";
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "[3, 2, 1]");
+});
+
+runner.test("list concat (+): bad args 1", () => {
+  const code = 'as=[1,2]\nprint(as+"3")';
+  let throws = false;
+  try {
+    run(code);
+  } catch (e) {
+    throws = true;
+  }
+  runner.assertEqual(throws, true);
+});
+
+runner.test("list concat (+): bad args 2", () => {
+  const code = "as=2\nprint(as+[4,6,8])";
+  let throws = false;
+  try {
+    run(code);
+  } catch (e) {
+    throws = true;
+  }
+  runner.assertEqual(throws, true);
+});
+
+runner.test("list concat (+): list-list decl.", () => {
+  const code = "as=[1,2]\nprint(as+[])";
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "[1, 2]");
+});
+
 runner.test("object", () => {
   const code = "obj Dog:\n  name\nprint Dog\n";
   const output = run(code);
@@ -795,10 +845,6 @@ runner.test("string concatenation: non-string", () => {
   try {
     run(code);
   } catch (e) {
-    runner.assertEqual(
-      (e as Error).message,
-      "adding is only defined for string, string and number, number addition. got string and number.",
-    );
     throws = true;
   }
   runner.assertEqual(throws, true);
