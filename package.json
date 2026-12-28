@@ -2,29 +2,27 @@
   "name": "dauslang",
   "version": "0.1.0",
   "type": "module",
+  "description": "",
+  "keywords": ["programming language", "experimental", "scripting language", "interpreted"],
+  "author": "daus carmichael",
+  "license": "MIT",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/dasl.js"
-    }
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }
   },
   "files": [
-    "dist"
+    "dist",
+    "_std"
   ],
   "scripts": {
-    "build": "tsc"
+    "build": "tsc",
+    "prepare": "tsc",
+    "dev": "tsc -w"
   },
   "bin": {
-    "dasl": "./dist/dasl.js"
+    "dasl": "dist/src/dasl.js"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "typescript": "~6.0.2",
-    "vite": "^8"
-  },
-  "description": "",
-  "main": "index.js",
-  "keywords": ["scripting language"],
-  "author": "daus carmichael",
-  "license": "MIT"
+    "typescript": "~6.0.2"
+  }
 }

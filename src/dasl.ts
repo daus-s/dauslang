@@ -23,10 +23,12 @@ const exec = (code: string) => {
   const gen = interpreter.eval(ast);
   let r = gen.next();
   while (!r.done) {
-    if (r.value.type !== "tick")
-      throw new Error(
-        `dasl-cli can only handle tick suspensions, got ${r.value.type}`,
+    if (r.value.type !== "tick") {
+      console.warn(
+        `dasl: can only handle tick suspensions, got ${r.value.type}`,
       );
+      process.exit(1);
+    }
     r = gen.next();
   }
 
@@ -34,8 +36,38 @@ const exec = (code: string) => {
 };
 
 if (process.argv.length === 3) {
+  if (process.argv[2] == "--version") {
+    const here = path.dirname(fileURLToPath(import.meta.url));
+    let dir = here;
+    while (!fs.existsSync(path.join(dir, "package.json"))) {
+      const parent = path.dirname(dir);
+      if (parent === dir) {
+        console.error("dasl: package.json not found");
+        process.exit(1);
+      }
+      dir = parent;
+    }
+    const content = fs.readFileSync(path.join(dir, "package.json"));
+    const obj = JSON.parse(content.toString());
+    const version = obj.version;
+    if (!version) {
+      console.warn("dasl: package.json does not have a version number.");
+      process.exit(1);
+    }
+    console.log("dauslang v" + obj.version);
+    process.exit(0);
+  }
   const here = path.dirname(fileURLToPath(import.meta.url));
-  const STDLIB_ROOT = path.resolve(here, "../_std/");
+  let dir = here;
+  while (!fs.existsSync(path.join(dir, "_std"))) {
+    const parent = path.dirname(dir);
+    if (parent === dir) {
+      console.warn("dasl: _std lib not found");
+      process.exit(1);
+    }
+    dir = parent;
+  }
+  const STDLIB_ROOT = path.join(dir, "_std");
 
   const withExt = (p: string) => (p.endsWith(".dasl") ? p : p + ".dasl");
 
@@ -43,7 +75,7 @@ if (process.argv.length === 3) {
   const baseDir = path.dirname(entry);
 
   if (!fs.existsSync(entry)) {
-    console.error(`File not found: ${entry}`);
+    console.warn(`dasl: file not found: ${entry}`);
     process.exit(1);
   }
 
@@ -70,7 +102,8 @@ if (process.argv.length === 3) {
 
     const file = candidates.find((p) => fs.existsSync(p));
     if (!file) {
-      throw new Error(`Module not found: ${src.join("::")}`);
+      console.error(`dasl: imported module not found: ${src.join("::")}`);
+      process.exit(1);
     }
     const mod = parser.parse(lexer.tokenize(fs.readFileSync(file, "utf-8")));
     mod.origin = file;
@@ -84,8 +117,9 @@ if (process.argv.length === 3) {
     exec(content);
   } catch (e) {
     interpreter.output().forEach((line) => console.log(line));
-    throw e;
+    console.error(e);
   }
 } else {
-  throw new Error("interactive mode not implemented yet.");
+  console.warn("usage: dasl <file> | --version");
+  process.exit(1);
 }

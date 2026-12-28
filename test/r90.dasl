@@ -1,0 +1,31 @@
+use str
+
+N = 8
+
+
+obj Rule90:
+  fn _init:
+    self.arr = [1]
+
+  fn _str:
+    chars = [" ", "█"]
+    s = ""
+    for a in self.arr:
+      s = s + chars[a]
+    s
+
+  fn step:
+    next = [0] + self.arr + [0]
+    prev = [0] + next + [0]
+    for i in range next.len:
+      next[i] = (prev[i]+prev[i+2])%2
+    self.arr = next
+
+
+fn run:
+  sim = Rule90()
+  for i in range N:
+    print str.rep(" ", N-1-i) + _str sim
+    sim.step
+
+run

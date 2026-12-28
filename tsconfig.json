@@ -7,11 +7,11 @@
     "strict": true,
     "declaration": true,
     "emitDeclarationOnly": false,
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "dist",
     "types": ["node"],
     "rewriteRelativeImportExtensions": true,
   },
-  "include": ["src", "test"],
+  "include": ["src", "index.ts"],
   "exclude": ["src/**/*.test.ts"]
 }
