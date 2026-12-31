@@ -21,7 +21,6 @@ obj Rule90:
       next[i] = (prev[i]+prev[i+2])%2
     self.arr = next
 
-
 fn run:
   sim = Rule90()
   for i in range N:

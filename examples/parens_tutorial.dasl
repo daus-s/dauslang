@@ -1,0 +1,45 @@
+# An example of a case where a program will run but not produce correct results follows.
+fn square n:
+  n^2
+
+fn hyp a, b:
+  square a + square b
+
+# this will evaluate to
+# hyp a, b =
+#          = (a+b^2)^2
+#          = a^2 + 2ab^2 + b^4
+# for a "3-4-5" triangle, we expect
+# hyp 3, 4 = 5.
+# but the current version the above implementation of
+# hyp will return (3^2+2*3*4^2+4^4) = 311
+# additionally, we see that hyp is not symmetric over a and b.
+# hyp 4, 3
+print "hyp 3, 4 => ", hyp 3, 4
+print "hyp 4, 3 => ", hyp 4, 3
+# in ambiguous or unclear cases, we will include the . contrast this with the calling signature of a game script.
+# a good example of this is Conway's game of life in conway.dasl
+# this can be viewed in the Dausbox repository.
+fn run:
+  game = GameOfLife()
+  while true:
+    print game
+    rerender
+    flush
+    key = listen 500
+    if key == 'q':
+      break
+    game.iter
+  rerender
+
+# above is an example of a real case when this pattern is used.
+# here we will replace it with a mock to not have to deal with importing everything
+fn run:
+  print "running"
+# all members of the module are exported, a common pattern is to access `run` from outside the module.
+# this then transforms the invoaction to just.
+run()
+# the parentheses here do nothing for us, so we hope we can drop them. it turns out we can!
+# equivalently we can write:
+run
+# and both will display "running".

@@ -15,17 +15,17 @@ fn isprime x:
   return true
 
 fn isprime_io n:
-  s = join ((join "is ", n), " prime? ")
+  s = append ((append "is ", n), " prime? ")
   if isprime n:
-    print join s, "yes"
+    print append s, "yes"
   else:
-    print join s, "no"
+    print append s, "no"
 
 fn primes_up_to n:
   ls = []
   for i in range 2, n + 1:
     if isprime i:
-      ls = join ls, i
+      ls = append ls, i
   return ls
 
 
@@ -35,7 +35,7 @@ fn first_n_primes n:
   m = 2
   while count < n:
     if isprime m:
-      ls = join ls, m
+      ls = append ls, m
       count = count + 1
     m = m + 1
   return ls

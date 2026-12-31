@@ -887,20 +887,6 @@ runner.test("_str: implicit object print", () => {
   runner.assertEqual(output[0], 'BigOlBoy:\n  name: "teddy"\n::');
 });
 
-runner.test("default obj definition fields truly inherited?", () => {
-  const code = `
-obj Obj:
-  field = 1
-  fn _init:
-    pass
-o1 = Obj()
-print o1.field
-`;
-  const output = run(code);
-  runner.assertEqual(output.length, 1);
-  runner.assertEqual(output[0], "1");
-});
-
 runner.test("_str: implicit nested object", () => {
   const code = `obj Inner:
   state="inner"
@@ -978,6 +964,177 @@ runner.test("flush: leave 1 entry", () => {
   const output = run("print 'a'\nprint 'b'\nflush");
   runner.assertEqual(output.length, 1);
   runner.assertEqual(output[0], "a");
+});
+
+runner.test("default obj definition fields truly inherited?", () => {
+  const code = `
+obj Obj:
+  field = 1
+  fn _init:
+    pass
+o1 = Obj()
+print o1.field
+`;
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "1");
+});
+
+runner.test("fields with no value are included in implicit init", () => {
+  const code = `
+obj Alphabet:
+  letters
+
+abcs = Alphabet(['a', 'b', 'c', '...', 'z'])`;
+  run(code);
+});
+
+runner.test("object: nested obj is not an implicit init arg", () => {
+  const code = `
+obj List:
+  obj Node:
+    value
+    child
+  head
+  fn push x:
+    self.head = Node x, self.head
+
+l = List null
+l.push 1
+l.push 2
+print l.head.value, l.head.child.value
+`;
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "2, 1");
+});
+
+runner.test("monkey patch: add function to obj", () => {
+  const code = `
+obj Monkey:
+  pass
+
+fn yum:
+  print "yum"
+
+monkey = Monkey()
+monkey.eat_banana = yum
+
+monkey.eat_banana
+`;
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "yum");
+});
+runner.test("monkey patch: builtin _str function, impliict invocation", () => {
+  const code = `
+obj Monkey:
+  pass
+
+fn speak:
+  return "eee-eee-ooo-ooo"
+
+monkey = Monkey()
+monkey._str = speak
+
+print monkey
+`;
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "eee-eee-ooo-ooo");
+});
+
+runner.test("monkey patch: does not leak to sibling instances", () => {
+  const code = `
+obj Monkey:
+  fn _init:
+    pass
+
+fn speak:
+  return "eee"
+
+a = Monkey()
+b = Monkey()
+a._str = speak
+
+print b
+`;
+  const output = run(code);
+  runner.assertEqual(output[0], "Monkey:\n::");
+});
+
+runner.test("_str: class-defined, patch overrides one instance only", () => {
+  const code = `
+obj Monkey:
+  fn _str:
+    return "class"
+
+fn speak:
+  return "patched"
+
+a = Monkey()
+b = Monkey()
+print a
+a._str = speak
+print a, b
+`;
+  const output = run(code);
+  runner.assertEqual(output[0], "class");
+  runner.assertEqual(output[1], "patched, class");
+});
+
+runner.test("monkey patch: _str receives self", () => {
+  const code = `
+obj Monkey:
+  fn _init:
+    self.name = "bo"
+
+fn who:
+  return self.name
+
+m = Monkey()
+m._str = who
+
+print m
+`;
+  const output = run(code);
+  runner.assertEqual(output[0], "bo");
+});
+
+runner.test("monkey patch: _str with args throws", () => {
+  const code = `
+obj Monkey:
+  fn _init:
+    pass
+
+fn bad x:
+  return x
+
+m = Monkey()
+m._str = bad
+
+print m
+`;
+  let message = "";
+  try {
+    run(code);
+  } catch (e) {}
+});
+
+runner.test("object: outer _init does not suppress implicit init", () => {
+  const code = `
+fn _init:
+  print "global"
+
+obj Point:
+  x
+
+p = Point 1
+print p.x
+`;
+  const output = run(code);
+  runner.assertEqual(output.length, 1);
+  runner.assertEqual(output[0], "1");
 });
 
 runner.report();

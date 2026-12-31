@@ -10,7 +10,7 @@ class Obj {
   constructor(def: ObjDef) {
     this._type = def.name;
     this.env = new Environment(def.env);
-    this.attrs = def.getAttrs();
+    this.attrs = [...def.getAttrs()];
   }
 
   access(name: string): Value {
@@ -19,6 +19,13 @@ class Obj {
 
   assign(name: string, value: Value): void {
     this.env.assign(name, value);
+    if (!this.attrs.includes(name)) {
+      this.attrs.push(name);
+    }
+  }
+
+  has(name: string): boolean {
+    return this.env.has(name) || this.attrs.includes(name);
   }
 }
 
@@ -34,10 +41,6 @@ class ObjDef {
       .entries()
       //eslint-disable-next-line @typescript-eslint/no-unused-vars
       .map(([k, _v]) => k);
-  }
-
-  has(name: string): boolean {
-    return this.env.has(name);
   }
 
   init(): Func | null {

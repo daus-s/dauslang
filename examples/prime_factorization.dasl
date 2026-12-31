@@ -84,8 +84,8 @@ obj Factor:
     exp = self.exp
 
     while exp > 0:
-      digit = exp % 10**(oom+1) / 10**(oom)
-      exp = exp - digit * 10**(oom)
+      digit = exp % 10^(oom+1) / 10^(oom)
+      exp = exp - digit * 10^(oom)
       exp_str = exps[digit] + exp_str
       oom = oom + 1
 

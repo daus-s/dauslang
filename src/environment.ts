@@ -70,9 +70,6 @@ class Environment {
     if (name in this._variables) {
       return true;
     }
-    if (this.parent) {
-      return this.parent.has(name);
-    }
     return false;
   }
 }

@@ -3,7 +3,17 @@
   "version": "0.1.0",
   "type": "module",
   "description": "",
-  "keywords": ["programming language", "experimental", "scripting language", "interpreted"],
+  "keywords": [
+    "dauslang",
+    "programming-language",
+    "scripting-language",
+    "interpreter",
+    "language",
+    "cli",
+    "scripting",
+    "indentation",
+    "typescript"
+  ],
   "author": "daus carmichael",
   "license": "MIT",
   "exports": {

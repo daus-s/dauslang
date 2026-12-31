@@ -413,7 +413,9 @@ class Interpreter {
         }
 
         if (!env.has("_init")) {
-          const fields = env.entries().filter((e) => !(e[1] instanceof Func));
+          const fields = env
+            .entries()
+            .filter((e) => !(e[1] instanceof Func || e[1] instanceof ObjDef));
 
           const initFunc = new Func(
             "_init",
@@ -975,11 +977,15 @@ class Interpreter {
         return value.name;
       }
       if (value instanceof Obj) {
-        if (value.attrs.includes("_str")) {
+        if (value.has("_str") && value.access("_str") instanceof Func) {
           const f = value.access("_str");
           if (f instanceof Func && f.args.length === 0) {
             const res = this.runSync(this.callMethod(f, value, []));
             return typeof res === "string" ? res : "null";
+          } else {
+            throw new Error(
+              `Object ${value._type} has no suitable _str method`,
+            );
           }
         } else {
           const lines: string[] = [];

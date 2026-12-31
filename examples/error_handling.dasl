@@ -1,9 +1,9 @@
-fn function_can_throw x:
+fn errors_as_null x:
   list = [1,2,3,4,5]
   for i in range list.len:
     if list[i] == x:
       return i
   return null
 
-if function_can_throw(6) == null:
+if errors_as_null(6) == null:
   print "checked and couldn't find 6"
