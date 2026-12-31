@@ -15,8 +15,7 @@ use str
 for i in range 1, 6, 2:
   print str.rep(" ", (5-i)//2) + str.rep("*", i)
 ```
-**Dauslang code to print a triangle**
-
+*Dauslang code to print a triangle.*
 
 ### Motivation
 
